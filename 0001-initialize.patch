@@ -1,0 +1,510 @@
+diff --git a/.gitignore b/.gitignore
+new file mode 100644
+index 0000000..8d9b0e1
+--- /dev/null
++++ b/.gitignore
+@@ -0,0 +1,23 @@
++# Visual Studio / .NET
++bin/
++obj/
++.vs/
++*.user
++*.suo
++*.sln.docstates
++
++# Build artifacts
++artifacts/
++*.cache
++
++# OS junk
++Thumbs.db
++.DS_Store
++
++# Logs
++*.log
++
++# Rider / VS Code (falls genutzt)
++.idea/
++.vscode/
++
+diff --git a/SpaceSaverPro.sln b/SpaceSaverPro.sln
+new file mode 100644
+index 0000000..1111111
+--- /dev/null
++++ b/SpaceSaverPro.sln
+@@ -0,0 +1,31 @@
++Microsoft Visual Studio Solution File, Format Version 12.00
++# Visual Studio Version 17
++VisualStudioVersion = 17.0.31903.59
++MinimumVisualStudioVersion = 10.0.40219.1
++Project("{9A19103F-16F7-4668-BE54-9A1E7A4F7556}") = "SpaceSaverPro.App", "src\\SpaceSaverPro.App\\SpaceSaverPro.App.csproj", "{A0F70D1D-2CFA-4A87-B7F4-3B38FF3CB5F5}"
++EndProject
++Global
++    GlobalSection(SolutionConfigurationPlatforms) = preSolution
++        Debug|Any CPU = Debug|Any CPU
++        Release|Any CPU = Release|Any CPU
++    EndGlobalSection
++    GlobalSection(ProjectConfigurationPlatforms) = postSolution
++        {A0F70D1D-2CFA-4A87-B7F4-3B38FF3CB5F5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
++        {A0F70D1D-2CFA-4A87-B7F4-3B38FF3CB5F5}.Debug|Any CPU.Build.0 = Debug|Any CPU
++        {A0F70D1D-2CFA-4A87-B7F4-3B38FF3CB5F5}.Release|Any CPU.ActiveCfg = Release|Any CPU
++        {A0F70D1D-2CFA-4A87-B7F4-3B38FF3CB5F5}.Release|Any CPU.Build.0 = Release|Any CPU
++    EndGlobalSection
++    GlobalSection(SolutionProperties) = preSolution
++        HideSolutionNode = FALSE
++    EndGlobalSection
++EndGlobal
++
+diff --git a/src/SpaceSaverPro.App/SpaceSaverPro.App.csproj b/src/SpaceSaverPro.App/SpaceSaverPro.App.csproj
+new file mode 100644
+index 0000000..2222222
+--- /dev/null
++++ b/src/SpaceSaverPro.App/SpaceSaverPro.App.csproj
+@@ -0,0 +1,25 @@
++<Project Sdk="Microsoft.NET.Sdk">
++  <PropertyGroup>
++    <OutputType>WinExe</OutputType>
++    <TargetFramework>net8.0-windows</TargetFramework>
++    <UseWPF>true</UseWPF>
++    <UseWindowsForms>true</UseWindowsForms>
++    <Nullable>enable</Nullable>
++    <ImplicitUsings>enable</ImplicitUsings>
++    <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
++    <AssemblyName>SpaceSaverPro</AssemblyName>
++    <RootNamespace>SpaceSaverPro</RootNamespace>
++  </PropertyGroup>
++  <ItemGroup>
++    <Reference Include="Microsoft.VisualBasic" />
++  </ItemGroup>
++</Project>
++
+diff --git a/src/SpaceSaverPro.App/App.xaml b/src/SpaceSaverPro.App/App.xaml
+new file mode 100644
+index 0000000..3333333
+--- /dev/null
++++ b/src/SpaceSaverPro.App/App.xaml
+@@ -0,0 +1,8 @@
++<Application x:Class="SpaceSaverPro.App"
++             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
++             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
++             StartupUri="MainWindow.xaml">
++    <Application.Resources>
++    </Application.Resources>
++</Application>
++
+diff --git a/src/SpaceSaverPro.App/App.xaml.cs b/src/SpaceSaverPro.App/App.xaml.cs
+new file mode 100644
+index 0000000..4444444
+--- /dev/null
++++ b/src/SpaceSaverPro.App/App.xaml.cs
+@@ -0,0 +1,10 @@
++using System.Windows;
++
++namespace SpaceSaverPro
++{
++    public partial class App : Application
++    {
++    }
++}
++
+diff --git a/src/SpaceSaverPro.App/MainWindow.xaml b/src/SpaceSaverPro.App/MainWindow.xaml
+new file mode 100644
+index 0000000..5555555
+--- /dev/null
++++ b/src/SpaceSaverPro.App/MainWindow.xaml
+@@ -0,0 +1,55 @@
++<Window x:Class="SpaceSaverPro.MainWindow"
++        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
++        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
++        Title="SpaceSaver Pro" Height="720" Width="1100" MinHeight="600" MinWidth="900">
++    <DockPanel>
++        <StackPanel Orientation="Horizontal" DockPanel.Dock="Top" Margin="8">
++            <Button Content="Ordner wählen" Click="PickFolders_Click" Margin="0,0,8,0" Padding="12,6"/>
++            <Button Content="Scan starten" Click="Scan_Click" Margin="0,0,8,0" Padding="12,6"/>
++            <Button Content="Doppelte löschen (neueste behalten)" Click="Delete_Click" Padding="12,6"/>
++            <ProgressBar x:Name="Progress" Width="180" Height="18" Margin="16,0,0,0"/>
++            <TextBlock x:Name="Stat" Margin="8,0,0,0" VerticalAlignment="Center"/>
++        </StackPanel>
++        <Grid Margin="8">
++            <Grid.ColumnDefinitions>
++                <ColumnDefinition Width="2*"/>
++                <ColumnDefinition Width="3*"/>
++            </Grid.ColumnDefinitions>
++            <GroupBox Header="Duplikat-Gruppen" Margin="0,0,8,0">
++                <DataGrid x:Name="GroupsGrid" AutoGenerateColumns="False" SelectionChanged="GroupsGrid_SelectionChanged">
++                    <DataGrid.Columns>
++                        <DataGridTextColumn Header="Anzahl" Binding="{Binding Items.Count}" Width="80"/>
++                        <DataGridTextColumn Header="Bytes (Summe)" Binding="{Binding TotalBytes}" Width="120"/>
++                        <DataGridTextColumn Header="Hash" Binding="{Binding Hash}" Width="*"/>
++                    </DataGrid.Columns>
++                </DataGrid>
++            </GroupBox>
++            <GroupBox Header="Dateien in ausgewählter Gruppe" Grid.Column="1">
++                <DataGrid x:Name="ItemsGrid" AutoGenerateColumns="False">
++                    <DataGrid.Columns>
++                        <DataGridTextColumn Header="Pfad" Binding="{Binding Path}" Width="*"/>
++                        <DataGridTextColumn Header="Größe" Binding="{Binding Size}" Width="120"/>
++                        <DataGridTextColumn Header="Geändert (UTC)" Binding="{Binding Modified}" Width="180"/>
++                    </DataGrid.Columns>
++                </DataGrid>
++            </GroupBox>
++        </Grid>
++    </DockPanel>
++</Window>
++
+diff --git a/src/SpaceSaverPro.App/MainWindow.xaml.cs b/src/SpaceSaverPro.App/MainWindow.xaml.cs
+new file mode 100644
+index 0000000..6666666
+--- /dev/null
++++ b/src/SpaceSaverPro.App/MainWindow.xaml.cs
+@@ -0,0 +1,117 @@
++using System;
++using System.Collections.Generic;
++using System.Linq;
++using System.Threading;
++using System.Threading.Tasks;
++using System.Windows;
++using System.Windows.Controls;
++using System.Windows.Forms;
++using SpaceSaverPro.Services;
++using SpaceSaverPro.Models;
++
++namespace SpaceSaverPro
++{
++    public partial class MainWindow : Window
++    {
++        private readonly ScanService _scanner = new();
++        private readonly List<string> _roots = new();
++        private IReadOnlyList<DuplicateGroup> _groups = Array.Empty<DuplicateGroup>();
++
++        public MainWindow()
++        {
++            InitializeComponent();
++        }
++
++        private void PickFolders_Click(object sender, RoutedEventArgs e)
++        {
++            using var dlg = new FolderBrowserDialog { ShowNewFolderButton = false, Description = "Wähle einen Ordner zum Scannen" };
++            if (dlg.ShowDialog() == System.Windows.Forms.DialogResult.OK)
++            {
++                _roots.Add(dlg.SelectedPath);
++                Stat.Text = $"Ordner ausgewählt: {_roots.Count}";
++            }
++        }
++
++        private async void Scan_Click(object sender, RoutedEventArgs e)
++        {
++            if (_roots.Count == 0)
++            {
++                System.Windows.MessageBox.Show("Bitte zuerst mindestens einen Ordner wählen.", "Hinweis", MessageBoxButton.OK, MessageBoxImage.Information);
++                return;
++            }
++
++            Progress.IsIndeterminate = true;
++            Stat.Text = "Scanne ...";
++            GroupsGrid.ItemsSource = null;
++            ItemsGrid.ItemsSource = null;
++
++            try
++            {
++                _groups = await _scanner.ScanAsync(_roots, CancellationToken.None);
++                GroupsGrid.ItemsSource = _groups;
++                Stat.Text = $"{_groups.Count} Duplikat-Gruppen gefunden";
++            }
++            catch (Exception ex)
++            {
++                System.Windows.MessageBox.Show("Fehler beim Scan: " + ex.Message, "Fehler", MessageBoxButton.OK, MessageBoxImage.Error);
++            }
++            finally
++            {
++                Progress.IsIndeterminate = false;
++            }
++        }
++
++        private void GroupsGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
++        {
++            if (GroupsGrid.SelectedItem is DuplicateGroup grp)
++            {
++                ItemsGrid.ItemsSource = grp.Items;
++            }
++            else
++            {
++                ItemsGrid.ItemsSource = null;
++            }
++        }
++
++        private async void Delete_Click(object sender, RoutedEventArgs e)
++        {
++            if (_groups.Count == 0)
++            {
++                System.Windows.MessageBox.Show("Keine Duplikate geladen. Bitte zuerst scannen.", "Hinweis", MessageBoxButton.OK, MessageBoxImage.Information);
++                return;
++            }
++            if (System.Windows.MessageBox.Show(
++                "Es werden pro Gruppe alle Dateien außer der jeweils neuesten in den Papierkorb verschoben. Fortfahren?",
++                "Bestätigung", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
++            {
++                return;
++            }
++
++            Progress.IsIndeterminate = true;
++            int deleted = 0;
++            await Task.Run(() =>
++            {
++                foreach (var grp in _groups)
++                {
++                    var keep = grp.Items.OrderByDescending(i => i.Modified).FirstOrDefault();
++                    foreach (var it in grp.Items)
++                    {
++                        if (keep != null && it.Path == keep.Path) continue;
++                        try { Services.DeleteService.SendToRecycleBin(it.Path); deleted++; } catch { /* überspringen */ }
++                    }
++                }
++            });
++            Progress.IsIndeterminate = false;
++            System.Windows.MessageBox.Show($"{deleted} Dateien in den Papierkorb verschoben.", "Fertig", MessageBoxButton.OK, MessageBoxImage.Information);
++        }
++    }
++}
++
+diff --git a/src/SpaceSaverPro.App/Models/DuplicateGroup.cs b/src/SpaceSaverPro.App/Models/DuplicateGroup.cs
+new file mode 100644
+index 0000000..7777777
+--- /dev/null
++++ b/src/SpaceSaverPro.App/Models/DuplicateGroup.cs
+@@ -0,0 +1,12 @@
++using System.Collections.Generic;
++
++namespace SpaceSaverPro.Models
++{
++    public sealed class DuplicateGroup
++    {
++        public string Hash { get; set; } = "";
++        public long TotalBytes { get; set; }
++        public List<FileItem> Items { get; set; } = new();
++    }
++}
++
+diff --git a/src/SpaceSaverPro.App/Models/FileItem.cs b/src/SpaceSaverPro.App/Models/FileItem.cs
+new file mode 100644
+index 0000000..8888888
+--- /dev/null
++++ b/src/SpaceSaverPro.App/Models/FileItem.cs
+@@ -0,0 +1,15 @@
++using System;
++
++namespace SpaceSaverPro.Models
++{
++    public sealed class FileItem
++    {
++        public string Path { get; set; } = "";
++        public long Size { get; set; }
++        public DateTime Created { get; set; }
++        public DateTime Modified { get; set; }
++    }
++}
++
+diff --git a/src/SpaceSaverPro.App/Services/HashService.cs b/src/SpaceSaverPro.App/Services/HashService.cs
+new file mode 100644
+index 0000000..9999999
+--- /dev/null
++++ b/src/SpaceSaverPro.App/Services/HashService.cs
+@@ -0,0 +1,44 @@
++using System;
++using System.IO;
++using System.Security.Cryptography;
++
++namespace SpaceSaverPro.Services
++{
++    public static class HashService
++    {
++        // Schneller Edge-Hash: erste + letzte 64KB
++        public static byte[] ComputeEdgeHash(string path, int bytes = 64 * 1024)
++        {
++            using var sha = SHA256.Create();
++            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
++                                          1 << 20, FileOptions.SequentialScan);
++
++            var buffer = new byte[bytes];
++            int read = fs.Read(buffer, 0, Math.Min(bytes, (int)fs.Length));
++            if (read > 0) sha.TransformBlock(buffer, 0, read, null, 0);
++
++            if (fs.Length > bytes)
++            {
++                fs.Seek(-bytes, SeekOrigin.End);
++                read = fs.Read(buffer, 0, bytes);
++                if (read > 0) sha.TransformBlock(buffer, 0, read, null, 0);
++            }
++
++            sha.TransformFinalBlock(Array.Empty<byte>(), 0, 0);
++            return sha.Hash!;
++        }
++
++        public static byte[] ComputeFullHash(string path)
++        {
++            using var sha = SHA256.Create();
++            using var fs = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read,
++                                          1 << 20, FileOptions.SequentialScan);
++            return sha.ComputeHash(fs);
++        }
++    }
++}
++
+diff --git a/src/SpaceSaverPro.App/Services/ScanService.cs b/src/SpaceSaverPro.App/Services/ScanService.cs
+new file mode 100644
+index 0000000..aaaaaaa
+--- /dev/null
++++ b/src/SpaceSaverPro.App/Services/ScanService.cs
+@@ -0,0 +1,133 @@
++using System;
++using System.Collections.Concurrent;
++using System.Collections.Generic;
++using System.IO;
++using System.Linq;
++using System.Threading;
++using System.Threading.Tasks;
++using SpaceSaverPro.Models;
++
++namespace SpaceSaverPro.Services
++{
++    public sealed class ScanService
++    {
++        private static readonly string[] DefaultExcludes = new[]
++        {
++            Environment.GetFolderPath(Environment.SpecialFolder.Windows),
++            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles),
++            Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86)
++        };
++
++        public async Task<IReadOnlyList<DuplicateGroup>> ScanAsync(IEnumerable<string> roots, CancellationToken ct)
++        {
++            // 1) Dateien sammeln (sicher, ohne Symlink-Schleifen)
++            var files = EnumerateFilesSafe(roots)
++                .Where(p => !IsExcluded(p))
++                .Select(p => new FileInfo(p))
++                .Where(fi => fi.Exists && fi.Length > 0);
++
++            // 2) Vorgruppierung nach Größe
++            var bySize = files.GroupBy(fi => fi.Length)
++                              .Where(g => g.Count() > 1)
++                              .ToList();
++
++            // 3) Edge-Hash parallel berechnen
++            var edgeMap = new ConcurrentDictionary<string, List<FileInfo>>();
++            await Parallel.ForEachAsync(bySize.SelectMany(g => g), ct, async (fi, token) =>
++            {
++                try
++                {
++                    var edge = Convert.ToHexString(HashService.ComputeEdgeHash(fi.FullName));
++                    edgeMap.AddOrUpdate(edge, _ => new List<FileInfo> { fi }, (_, list) =>
++                    {
++                        lock (list) list.Add(fi); 
++                        return list;
++                    });
++                }
++                catch
++                {
++                    // z.B. Zugriff verweigert – überspringen
++                }
++                await Task.CompletedTask;
++            });
++
++            // 4) Full-Hash je Kollision
++            var groups = new List<DuplicateGroup>();
++            foreach (var kv in edgeMap)
++            {
++                var list = kv.Value;
++                if (list.Count < 2) continue;
++
++                var fullMap = new Dictionary<string, List<FileInfo>>();
++                foreach (var fi in list)
++                {
++                    try
++                    {
++                        var full = Convert.ToHexString(HashService.ComputeFullHash(fi.FullName));
++                        if (!fullMap.TryGetValue(full, out var lst)) fullMap[full] = lst = new List<FileInfo>();
++                        lst.Add(fi);
++                    }
++                    catch
++                    {
++                        // Datei gesperrt? weiter
++                    }
++                }
++
++                foreach (var fm in fullMap.Where(m => m.Value.Count > 1))
++                {
++                    groups.Add(new DuplicateGroup
++                    {
++                        Hash = fm.Key,
++                        TotalBytes = fm.Value.Sum(f => f.Length),
++                        Items = fm.Value.Select(fi => new FileItem
++                        {
++                            Path = fi.FullName,
++                            Size = fi.Length,
++                            Created = fi.CreationTimeUtc,
++                            Modified = fi.LastWriteTimeUtc
++                        }).ToList()
++                    });
++                }
++            }
++            return groups.OrderByDescending(g => g.TotalBytes).ToList();
++        }
++
++        private static bool IsExcluded(string path)
++            => DefaultExcludes.Any(ex => !string.IsNullOrEmpty(ex) && path.StartsWith(ex, StringComparison.OrdinalIgnoreCase));
++
++        private static IEnumerable<string> EnumerateFilesSafe(IEnumerable<string> roots)
++        {
++            foreach (var root in roots.Distinct())
++            {
++                if (string.IsNullOrWhiteSpace(root) || !Directory.Exists(root)) continue;
++                var stack = new Stack<string>();
++                stack.Push(root);
++                while (stack.Count > 0)
++                {
++                    var dir = stack.Pop();
++                    IEnumerable<string> subs = Array.Empty<string>();
++                    IEnumerable<string> files = Array.Empty<string>();
++                    try { files = Directory.EnumerateFiles(dir); } catch { }
++                    foreach (var f in files) yield return f;
++                    try { subs = Directory.EnumerateDirectories(dir); } catch { }
++                    foreach (var s in subs)
++                    {
++                        try
++                        {
++                            var di = new DirectoryInfo(s);
++                            var attr = di.Attributes;
++                            if ((attr & FileAttributes.ReparsePoint) != 0) continue; // keine Symlink-Schleifen
++                            stack.Push(s);
++                        }
++                        catch { }
++                    }
++                }
++            }
++        }
++    }
++}
++
+diff --git a/src/SpaceSaverPro.App/Services/DeleteService.cs b/src/SpaceSaverPro.App/Services/DeleteService.cs
+new file mode 100644
+index 0000000..bbbbbbb
+--- /dev/null
++++ b/src/SpaceSaverPro.App/Services/DeleteService.cs
+@@ -0,0 +1,17 @@
++using Microsoft.VisualBasic.FileIO;
++
++namespace SpaceSaverPro.Services
++{
++    public static class DeleteService
++    {
++        // Verschiebt in den Windows-Papierkorb (keine endgültige Löschung)
++        public static void SendToRecycleBin(string path)
++        {
++            FileSystem.DeleteFile(path,
++                UIOption.OnlyErrorDialogs,
++                RecycleOption.SendToRecycleBin,
++                UICancelOption.DoNothing);
++        }
++    }
++}
++
